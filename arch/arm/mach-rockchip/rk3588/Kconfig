@@ -1,0 +1,17 @@
+if ROCKCHIP_RK3588
+
+config TARGET_QINGYUDD01
+	bool "QINGYUDD01"
+	select BOARD_LATE_INIT
+	help
+	  Qingyudd01 board based on RK3588S.
+
+config SYS_SOC
+	default "rockchip"
+
+config SYS_MALLOC_F_LEN
+	default 0x400
+
+source board/qingyudd01/qingyudd01/Kconfig
+
+endif

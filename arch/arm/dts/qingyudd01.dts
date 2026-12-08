@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Copyright (c) 2021 Rockchip Electronics Co., Ltd
+ *
+ */
+
+/dts-v1/;
+#include "rk3588.dtsi"
+#include "rk3588-u-boot.dtsi"
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/phy/phy.h>
+
+/ {
+	model = "Qingyudd01 RK3588S Board";
+	compatible = "qingyudd01,qingyudd01", "rockchip,rk3588";
+
+	vcc5v0_usb20_host: vcc5v0-usb20-host {
+		compatible = "regulator-fixed";
+		regulator-name = "vcc5v0_usb20_host";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		regulator-always-on;
+		regulator-boot-on;
+		gpio = <&gpio0 8 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <5000>;
+		u-boot,dm-pre-reloc;
+	};
+
+	vbus5v0_typec: vbus5v0-typec {
+		compatible = "regulator-fixed";
+		regulator-name = "vbus5v0_typec";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		regulator-always-on;
+		regulator-boot-on;
+		gpio = <&gpio1 17 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <5000>;
+		u-boot,dm-pre-reloc;
+	};
+
+	vcc5v0_usb30_host: vcc5v0-usb30-host {
+		compatible = "regulator-fixed";
+		regulator-name = "vcc5v0_usb30_host";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		regulator-always-on;
+		regulator-boot-on;
+		gpio = <&gpio4 6 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <5000>;
+		u-boot,dm-pre-reloc;
+	};
+};
+
+/* USB2.0 host ports */
+&usb2phy2_grf {
+	u-boot,dm-pre-reloc;
+};
+
+&usb2phy3_grf {
+	u-boot,dm-pre-reloc;
+};
+
+&u2phy2 {
+	status = "okay";
+	u-boot,dm-pre-reloc;
+};
+
+&u2phy2_host {
+	status = "okay";
+	phy-supply = <&vcc5v0_usb20_host>;
+	u-boot,dm-pre-reloc;
+};
+
+&u2phy3 {
+	resets = <&cru SRST_OTGPHY_U2_1>;
+	reset-names = "phy";
+	status = "okay";
+	u-boot,dm-pre-reloc;
+};
+
+&u2phy3_host {
+	status = "okay";
+	phy-supply = <&vcc5v0_usb20_host>;
+	u-boot,dm-pre-reloc;
+};
+
+&usb_host0_ehci {
+	status = "okay";
+	phys = <&u2phy2_host>;
+	u-boot,dm-pre-reloc;
+};
+
+&usb_host0_ohci {
+	status = "disabled";
+	phys = <&u2phy2_host>;
+	u-boot,dm-pre-reloc;
+};
+
+&usb_host1_ehci {
+	status = "okay";
+	phys = <&u2phy3_host>;
+	u-boot,dm-pre-reloc;
+};
+
+&usb_host1_ohci {
+	status = "disabled";
+	phys = <&u2phy3_host>;
+	u-boot,dm-pre-reloc;
+};
+
+/* Type-C OTG */
+&usbdrd3_0 {
+	status = "okay";
+	u-boot,dm-pre-reloc;
+};
+
+&usbdrd_dwc3_0 {
+	status = "okay";
+	dr_mode = "otg";
+	phys = <&u2phy0_otg>, <&usbdp_phy0_u3>;
+	u-boot,dm-pre-reloc;
+};
+
+&usbdp_phy0 {
+	status = "okay";
+	u-boot,dm-pre-reloc;
+};
+
+&usbdp_phy0_u3 {
+	status = "okay";
+	u-boot,dm-pre-reloc;
+};
+
+/* Back Type-A USB3.0, shares lanes with SATA/PCIe2.0 */
+&usbhost3_0 {
+	status = "okay";
+	u-boot,dm-pre-reloc;
+};
+
+&usbhost_dwc3_0 {
+	status = "okay";
+	dr_mode = "host";
+	phys = <&combphy2_psu PHY_TYPE_USB3>;
+	u-boot,dm-pre-reloc;
+};
+
+&combphy2_psu {
+	status = "okay";
+	u-boot,dm-pre-reloc;
+};
