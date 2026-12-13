@@ -154,12 +154,58 @@
 	dr_mode = "host";
 };
 
-/* Keep CPUs at safe boot voltage/frequency instead of aggressive PVTM undervolting */
-&cpu_l0 { /delete-property/ operating-points-v2; };
-&cpu_l1 { /delete-property/ operating-points-v2; };
-&cpu_l2 { /delete-property/ operating-points-v2; };
-&cpu_l3 { /delete-property/ operating-points-v2; };
-&cpu_b0 { /delete-property/ operating-points-v2; };
-&cpu_b1 { /delete-property/ operating-points-v2; };
-&cpu_b2 { /delete-property/ operating-points-v2; };
-&cpu_b3 { /delete-property/ operating-points-v2; };
+/* Enable full CPU frequency scaling (1.6-1.8GHz A55, 1.8-2.4GHz A76) at >=850mV safe L0 voltage */
+&cluster0_opp_table {
+	rockchip,pvtm-voltage-sel = <0 9999 0>;
+	/delete-property/ rockchip,pvtm-voltage-sel-hw;
+	/delete-node/ opp-408000000;
+	/delete-node/ opp-600000000;
+	/delete-node/ opp-816000000;
+	/delete-node/ opp-1008000000;
+	/delete-node/ opp-1200000000;
+	/delete-node/ opp-1416000000;
+};
+
+&cluster1_opp_table {
+	rockchip,pvtm-voltage-sel = <0 9999 0>;
+	/delete-property/ rockchip,pvtm-voltage-sel-hw;
+	/delete-node/ opp-408000000;
+	/delete-node/ opp-600000000;
+	/delete-node/ opp-816000000;
+	/delete-node/ opp-1008000000;
+	/delete-node/ opp-1200000000;
+	/delete-node/ opp-1416000000;
+	/delete-node/ opp-1608000000;
+
+	opp-2304000000 {
+		opp-supported-hw = <0xf9 0xffff>;
+	};
+	opp-2352000000 {
+		opp-supported-hw = <0xf9 0xffff>;
+	};
+	opp-2400000000 {
+		opp-supported-hw = <0xf9 0xffff>;
+	};
+};
+
+&cluster2_opp_table {
+	rockchip,pvtm-voltage-sel = <0 9999 0>;
+	/delete-property/ rockchip,pvtm-voltage-sel-hw;
+	/delete-node/ opp-408000000;
+	/delete-node/ opp-600000000;
+	/delete-node/ opp-816000000;
+	/delete-node/ opp-1008000000;
+	/delete-node/ opp-1200000000;
+	/delete-node/ opp-1416000000;
+	/delete-node/ opp-1608000000;
+
+	opp-2304000000 {
+		opp-supported-hw = <0xf9 0xffff>;
+	};
+	opp-2352000000 {
+		opp-supported-hw = <0xf9 0xffff>;
+	};
+	opp-2400000000 {
+		opp-supported-hw = <0xf9 0xffff>;
+	};
+};
