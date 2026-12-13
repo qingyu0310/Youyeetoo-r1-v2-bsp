@@ -1,0 +1,194 @@
+diff --git a/arch/arm/dts/qingyudd01.dts b/arch/arm/dts/qingyudd01.dts
+index 4571a35..b13a8eb 100644
+--- a/arch/arm/dts/qingyudd01.dts
++++ b/arch/arm/dts/qingyudd01.dts
+@@ -14,19 +14,6 @@
+ 	model = "Qingyudd01 RK3588S Board";
+ 	compatible = "qingyudd01,qingyudd01", "rockchip,rk3588";
+ 
+-	vcc5v0_usb20_host: vcc5v0-usb20-host {
+-		compatible = "regulator-fixed";
+-		regulator-name = "vcc5v0_usb20_host";
+-		regulator-min-microvolt = <5000000>;
+-		regulator-max-microvolt = <5000000>;
+-		regulator-always-on;
+-		regulator-boot-on;
+-		gpio = <&gpio0 8 GPIO_ACTIVE_HIGH>;
+-		enable-active-high;
+-		startup-delay-us = <5000>;
+-		u-boot,dm-pre-reloc;
+-	};
+-
+ 	vbus5v0_typec: vbus5v0-typec {
+ 		compatible = "regulator-fixed";
+ 		regulator-name = "vbus5v0_typec";
+@@ -34,7 +21,7 @@
+ 		regulator-max-microvolt = <5000000>;
+ 		regulator-always-on;
+ 		regulator-boot-on;
+-		gpio = <&gpio1 17 GPIO_ACTIVE_HIGH>;
++		gpio = <&gpio4 6 GPIO_ACTIVE_HIGH>;
+ 		enable-active-high;
+ 		startup-delay-us = <5000>;
+ 		u-boot,dm-pre-reloc;
+@@ -47,7 +34,7 @@
+ 		regulator-max-microvolt = <5000000>;
+ 		regulator-always-on;
+ 		regulator-boot-on;
+-		gpio = <&gpio4 6 GPIO_ACTIVE_HIGH>;
++		gpio = <&gpio0 8 GPIO_ACTIVE_HIGH>;
+ 		enable-active-high;
+ 		startup-delay-us = <5000>;
+ 		u-boot,dm-pre-reloc;
+@@ -64,13 +51,14 @@
+ };
+ 
+ &u2phy2 {
++	resets = <&cru SRST_OTGPHY_U2_0>;
++	reset-names = "phy";
+ 	status = "okay";
+ 	u-boot,dm-pre-reloc;
+ };
+ 
+ &u2phy2_host {
+ 	status = "okay";
+-	phy-supply = <&vcc5v0_usb20_host>;
+ 	u-boot,dm-pre-reloc;
+ };
+ 
+@@ -83,7 +71,7 @@
+ 
+ &u2phy3_host {
+ 	status = "okay";
+-	phy-supply = <&vcc5v0_usb20_host>;
++	phy-supply = <&vcc5v0_usb30_host>;
+ 	u-boot,dm-pre-reloc;
+ };
+ 
+@@ -113,41 +101,41 @@
+ 
+ /* Type-C OTG */
+ &usbdrd3_0 {
+-	status = "okay";
++	status = "disabled";
+ 	u-boot,dm-pre-reloc;
+ };
+ 
+ &usbdrd_dwc3_0 {
+-	status = "okay";
++	status = "disabled";
+ 	dr_mode = "otg";
+ 	phys = <&u2phy0_otg>, <&usbdp_phy0_u3>;
+ 	u-boot,dm-pre-reloc;
+ };
+ 
+ &usbdp_phy0 {
+-	status = "okay";
++	status = "disabled";
+ 	u-boot,dm-pre-reloc;
+ };
+ 
+ &usbdp_phy0_u3 {
+-	status = "okay";
++	status = "disabled";
+ 	u-boot,dm-pre-reloc;
+ };
+ 
+ /* Back Type-A USB3.0, shares lanes with SATA/PCIe2.0 */
+ &usbhost3_0 {
+-	status = "okay";
++	status = "disabled";
+ 	u-boot,dm-pre-reloc;
+ };
+ 
+ &usbhost_dwc3_0 {
+-	status = "okay";
++	status = "disabled";
+ 	dr_mode = "host";
+ 	phys = <&combphy2_psu PHY_TYPE_USB3>;
+ 	u-boot,dm-pre-reloc;
+ };
+ 
+ &combphy2_psu {
+-	status = "okay";
++	status = "disabled";
+ 	u-boot,dm-pre-reloc;
+ };
+diff --git a/common/usb.c b/common/usb.c
+index 0540087..5537d8d 100755
+--- a/common/usb.c
++++ b/common/usb.c
+@@ -1036,40 +1036,6 @@ static int usb_setup_descriptor(struct usb_device *dev, bool do_read)
+ 	return 0;
+ }
+ 
+-#if CONFIG_IS_ENABLED(DM_USB)
+-/* Probe address zero on the R1 rear EHCI before trying SET_ADDRESS. */
+-static int usb_r1_rear_probe_addr0(struct usb_device *dev,
+-				  struct usb_device *parent, bool do_read)
+-{
+-	ALLOC_CACHE_ALIGN_BUFFER(unsigned char, buf, USB_DT_DEVICE_SIZE);
+-	int ret;
+-
+-	if (!do_read || dev->speed != USB_SPEED_HIGH || !parent ||
+-	    dev->portnr != 1 || !dev->controller_dev || !parent->dev ||
+-	    parent->dev->parent != dev->controller_dev ||
+-	    dev_read_addr(dev->controller_dev) != 0xfc880000)
+-		return 0;
+-
+-	/* Request exactly 18 bytes for the EP0 short-packet control test. */
+-	ret = usb_get_descriptor(dev, USB_DT_DEVICE, 0, buf, USB_DT_DEVICE_SIZE);
+-	if (ret < 0) {
+-		printf("EHCI fc880000 GET_DESCRIPTOR addr0: ret=%d status=%lx\n",
+-		       ret, dev->status);
+-		return ret;
+-	}
+-	if (ret != USB_DT_DEVICE_SIZE || buf[0] != USB_DT_DEVICE_SIZE ||
+-	    buf[1] != USB_DT_DEVICE || buf[7] != 64) {
+-		printf("EHCI fc880000 GET_DESCRIPTOR addr0: invalid descriptor (%d bytes)\n",
+-		       ret);
+-		return -EIO;
+-	}
+-	printf("EHCI fc880000 GET_DESCRIPTOR addr0: %d bytes, EP0 maxpacket=%u\n",
+-	       ret, buf[7]);
+-
+-	return 0;
+-}
+-#endif
+-
+ static int usb_prepare_device(struct usb_device *dev, int addr, bool do_read,
+ 			      struct usb_device *parent)
+ {
+@@ -1093,12 +1059,6 @@ static int usb_prepare_device(struct usb_device *dev, int addr, bool do_read,
+ 	if (err)
+ 		return err;
+ 
+-#if CONFIG_IS_ENABLED(DM_USB)
+-	err = usb_r1_rear_probe_addr0(dev, parent, do_read);
+-	if (err)
+-		return err;
+-#endif
+-
+ 	dev->devnum = addr;
+ 
+ 	err = usb_set_address(dev); /* set address */
+diff --git a/include/configs/qingyudd01.h b/include/configs/qingyudd01.h
+index fd8696c..e9c9381 100644
+--- a/include/configs/qingyudd01.h
++++ b/include/configs/qingyudd01.h
+@@ -18,6 +18,15 @@
+ 
+ #define CONFIG_SYS_MMC_ENV_DEV		0
+ 
++#undef BOOT_TARGET_DEVICES
++#define BOOT_TARGET_DEVICES(func) \
++	BOOT_TARGET_USB(func) \
++	BOOT_TARGET_MMC(func) \
++	BOOT_TARGET_MTD(func) \
++	BOOT_TARGET_RKNAND(func) \
++	BOOT_TARGET_PXE(func) \
++	BOOT_TARGET_DHCP(func)
++
+ #undef CONFIG_BOOTCOMMAND
+ #define CONFIG_BOOTCOMMAND RKIMG_BOOTCOMMAND
+ 

@@ -1,0 +1,19 @@
+diff --git a/.version b/.version
+index ec635144f..b4de39476 100644
+--- a/.version
++++ b/.version
+@@ -1 +1 @@
+-9
++11
+diff --git a/arch/arm64/boot/dts/rockchip/Makefile b/arch/arm64/boot/dts/rockchip/Makefile
+index 6b5a7acb7..1ee475efb 100644
+--- a/arch/arm64/boot/dts/rockchip/Makefile
++++ b/arch/arm64/boot/dts/rockchip/Makefile
+@@ -43,6 +43,7 @@ dtb-$(CONFIG_CPU_RK3588) += rk3588-lubancat-5iobi.dtb
+ dtb-$(CONFIG_CPU_RK3588) += rk3588-lubancat-5io-aibox1.dtb
+ dtb-$(CONFIG_CPU_RK3588) += rk3588s-lubancat-4.dtb
+ dtb-$(CONFIG_CPU_RK3588) += rk3588s-lubancat-4-v1.dtb
++dtb-$(CONFIG_CPU_RK3588) += rk3588s-qingyudd01.dtb
+ dtb-$(CONFIG_CPU_RK3588) += rk3588s-lubancat-4io.dtb
+ 
+ subdir-y	:= $(dts-dirs) overlay

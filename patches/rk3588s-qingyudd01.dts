@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Custom R1 V2 Linux 6.1 DTS for qingyudd01
+ */
+
+/dts-v1/;
+
+#include "rk3588s-evb4-lp4x.dtsi"
+#include "rk3588-linux.dtsi"
+
+/ {
+	model = "Qingyudd01 RK3588S R1 V2 Board";
+	compatible = "qingyudd01,rk3588s-r1-v2", "rockchip,rk3588";
+
+	chosen {
+		bootargs = "";
+		stdout-path = "serial5:1500000n8";
+	};
+};
+
+/* Use UART5 M1 as the primary kernel serial console instead of UART2 FIQ debugger */
+&fiq_debugger {
+	status = "disabled";
+};
+
+&uart5 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart5m1_xfer>;
+};
+
+/* Fix GMAC1 (RTL8211F) full node + clock direction and MDIO PHY address per hardware verification */
+&gmac1 {
+	phy-mode = "rgmii-rxid";
+	clock_in_out = "output";
+	snps,reset-gpio = <&gpio3 15 1>;
+	snps,reset-active-high;
+	snps,reset-delays-us = <0 20000 100000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&gmac1_miim
+		     &gmac1_tx_bus2
+		     &gmac1_rx_bus2
+		     &gmac1_rgmii_clk
+		     &gmac1_rgmii_bus
+		     &gmac1_clkinout>;
+	tx_delay = <0x44>;
+	rx_delay = <0x18>;
+	phy-handle = <&rgmii_phy1>;
+	status = "okay";
+};
+
+&mdio1 {
+	/delete-node/ phy@0;
+
+	rgmii_phy1: phy@1 {
+		compatible = "ethernet-phy-ieee802.3-c22";
+		reg = <0x1>;
+	};
+};
+
+/* Fix RTL8822CE PCIe reset pin on R1 V2 (GPIO4_A7) */
+&pcie2x1l2 {
+	reset-gpios = <&gpio4 7 0>;
+};
+
+/* FE2.1 HUB is powered by VCC5V0_SYS and dual USB2.0 ports by DC_5V */
+&u2phy2_host {
+	/delete-property/ phy-supply;
+};
+
+/* Disable EVB audio cards for minimal bring-up */
+&dp0_sound {
+	status = "disabled";
+};
+
+&hdmi0_sound {
+	status = "disabled";
+};
+
+&spdif_tx1_sound {
+	status = "disabled";
+};
+
+&es8388_sound {
+	status = "disabled";
+};
+
+/* Enable Mali-G610 GPU */
+&gpu {
+	status = "okay";
+};
+
+/* Disable EVB MIPI DSI/touch for minimal bring-up */
+
+&dsi0 {
+	status = "disabled";
+};
+
+&dsi1 {
+	status = "disabled";
+};
+
+&i2c3 {
+	status = "disabled";
+};
+
+&i2c5 {
+	status = "disabled";
+};
+
+/* RTL8822CE uses PCIe + USB btusb; disable broken EVB rfkill platdata nodes */
+&wireless_wlan {
+	status = "disabled";
+};
+
+&wireless_bluetooth {
+	status = "disabled";
+};
+
+/* EVB4 uart8m1 conflicts with gmac1-rgmii-clk (gpio3-5); R1 V2 uses USB btusb */
+&uart8 {
+	status = "disabled";
+};
+
+/* Enable HDMI0 on VP1 for R1 V2 */
+&hdptxphy_hdmi0 {
+	status = "okay";
+};
+
+&hdmi0 {
+	enable-gpios = <&gpio4 RK_PB6 GPIO_ACTIVE_HIGH>;
+	status = "okay";
+};
+
+&hdmi0_in_vp1 {
+	status = "okay";
+};
+
+/* Keep DDR at boot frequency/voltage for stability */
+&dmc {
+	status = "disabled";
+};
+
+/* R1 V2 does not have EVB4 fusb302 on i2c8 */
+&usbc0 {
+	status = "disabled";
+};
+
+&i2c8 {
+	status = "disabled";
+};
+
+&usbdrd_dwc3_0 {
+	dr_mode = "host";
+};
+
+/* Keep CPUs at safe boot voltage/frequency instead of aggressive PVTM undervolting */
+&cpu_l0 { /delete-property/ operating-points-v2; };
+&cpu_l1 { /delete-property/ operating-points-v2; };
+&cpu_l2 { /delete-property/ operating-points-v2; };
+&cpu_l3 { /delete-property/ operating-points-v2; };
+&cpu_b0 { /delete-property/ operating-points-v2; };
+&cpu_b1 { /delete-property/ operating-points-v2; };
+&cpu_b2 { /delete-property/ operating-points-v2; };
+&cpu_b3 { /delete-property/ operating-points-v2; };

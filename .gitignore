@@ -1,0 +1,11 @@
+.work/
+r1-sdk/
+kernel-6.1/
+u-boot/
+temp/
+prebuilts
+rkbin
+*.img
+*.itb
+*.bin
+*.deb
